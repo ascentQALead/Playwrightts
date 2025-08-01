@@ -1,0 +1,53 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+.pnpm-debug.log
+
+# TypeScript
+*.tsbuildinfo
+dist/
+out/
+*.js.map
+*.d.ts
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+playwright/package-lock.json
+
+# Cucumber
+reports/
+*.feature.js
+*.feature.d.ts
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables
+.env
+.env.local
+.env*.local
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Debug logs
+*.log
+logs/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Package manager specific
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

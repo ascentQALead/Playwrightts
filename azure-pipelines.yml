@@ -1,0 +1,130 @@
+trigger:
+  - main
+
+pr: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  NODE_VERSION: '22.x'
+  CI: true
+  WORKING_DIR: $(System.DefaultWorkingDirectory)
+
+steps:
+  - task: NodeTool@0
+    displayName: 'Install Node.js'
+    inputs:
+      versionSpec: $(NODE_VERSION)
+
+  - script: npm ci
+    displayName: 'Install dependencies'
+
+  - script: npm install cucumber-html-reporter
+    displayName: 'Install HTML reporter'
+
+  - script: npx playwright install --with-deps
+    displayName: 'Install browsers'
+
+  # Enhanced debugging with exact file paths
+  - script: |
+      echo "=== Current Directory ==="
+      pwd
+      echo ""
+      
+      echo "=== Working Directory ==="
+      echo $(WORKING_DIR)
+      echo ""
+      
+      echo "=== Feature Files ==="
+      find $(WORKING_DIR)/features -name "*.feature" -print
+      echo ""
+      
+      echo "=== Step Definitions ==="
+      find $(WORKING_DIR)/features/step-definitions -name "*.ts" -print
+      echo ""
+      
+      echo "=== Support Files ==="
+      find $(WORKING_DIR)/features/support -name "*.ts" -print
+      echo ""
+      
+      echo "=== Page Objects ==="
+      find $(WORKING_DIR)/pages -name "*.ts" -print
+      echo ""
+      
+      echo "=== Cucumber Version ==="
+      npx cucumber-js --version
+    displayName: 'Debug: Project structure'
+
+  # Run tests with simplified paths and timeout
+  - script: |
+      cd $(WORKING_DIR)
+      echo "Running tests from: $(pwd)"
+      
+      # Create cucumber.js config
+      cat > cucumber.js << EOF
+      module.exports = {
+        default: {
+          timeout: 60000,
+          require: [
+            'features/support/**/*.ts',
+            'features/step-definitions/**/*.ts',
+            'pages/**/*.ts'
+          ],
+          requireModule: ['ts-node/register'],
+          format: [
+            'progress',
+            'json:cucumber-report.json'
+          ],
+          publishQuiet: true
+        }
+      }
+      EOF
+      
+      echo "Cucumber config:"
+      cat cucumber.js
+      
+      npx cucumber-js --config cucumber.js
+    displayName: 'Run BDD tests'
+    env:
+      HEADLESS: 'true'
+
+  # Verify JSON report
+  - script: |
+      cd $(WORKING_DIR)
+      if [ -f "cucumber-report.json" ]; then
+        echo "✅ cucumber-report.json exists"
+        echo "Feature count: $(jq '. | length' cucumber-report.json)"
+      else
+        echo "❌ cucumber-report.json missing!"
+        exit 1
+      fi
+    displayName: 'Verify JSON report'
+
+  # Generate HTML report
+  - script: |
+      cd $(WORKING_DIR)
+      mkdir -p reports
+      npx cucumber-html-reporter \
+        --jsonFile cucumber-report.json \
+        --output reports/cucumber-report.html \
+        --reportSuiteAsScenarios true \
+        --theme bootstrap
+    displayName: 'Generate HTML report'
+
+  # Verify HTML report
+  - script: |
+      cd $(WORKING_DIR)
+      if [ -f "reports/cucumber-report.html" ]; then
+        echo "✅ cucumber-report.html exists"
+      else
+        echo "❌ cucumber-report.html missing!"
+        exit 1
+      fi
+    displayName: 'Verify HTML report'
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(WORKING_DIR)/reports'
+      ArtifactName: 'cucumber-html-report'
+    displayName: 'Upload HTML report'

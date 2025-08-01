@@ -1,0 +1,79 @@
+[
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "ascent.io--website-navigation;visit-ascent.io-homepage-and-verify-title",
+        "keyword": "Scenario",
+        "line": 2,
+        "name": "Visit Ascent.io homepage and verify title",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 802198300
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 3,
+            "name": "I navigate to the Ascent.io website",
+            "match": {
+              "location": "features\\step-definitions\\ascent.steps.ts:24"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3047425000
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 4,
+            "name": "I should see the Ascent.io homepage",
+            "match": {
+              "location": "features\\step-definitions\\ascent.steps.ts:30"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39959499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 5,
+            "name": "the page title should contain \"Ascent\"",
+            "match": {
+              "location": "features\\step-definitions\\ascent.steps.ts:36"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4272100
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 222425900
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "ascent.io--website-navigation",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "Ascent.io  Website Navigation",
+    "tags": [],
+    "uri": "features\\ascent.feature"
+  }
+]
